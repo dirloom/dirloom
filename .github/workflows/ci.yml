@@ -67,6 +67,37 @@ jobs:
         shell: bash
         run: go test -coverprofile=coverage.out ./...
 
+      # The tests below deny the current user through a real ACL. They skip
+      # where the token bypasses ACLs, as it does on GitHub's Windows runner,
+      # and a quiet go test hides a skip (A17 of the v0.4.0-rc1 plan). Their
+      # rule is proven on every run by the NT status logic tests, which never
+      # skip; a real ACL run needs a machine whose token honors ACLs. This
+      # step shows each skip as a warning and in the job summary.
+      - name: Report skipped ACL tests
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          acl='^(TestWindowsACLDeniedDirectory|TestReadDirFailsLikeOSReadDir|TestReadDirNeverRetriesADeniedAccess|TestGitIgnoreDeniedStaysDenied|TestJunctionDeniedStaysDenied)$'
+          out="$(go test -count=1 -v -run "$acl" ./internal/tree/ ./internal/cli/)"
+          # Each result, and each skip's reason: the log line under it.
+          results="$(printf '%s\n' "$out" | grep -E '^ *--- (PASS|SKIP|FAIL)|^ +[a-z_]+_test\.go:[0-9]+: ' || true)"
+          printf '%s\n' "$results"
+          if ! printf '%s\n' "$results" | grep -q -- '--- '; then
+            echo "::error title=ACL tests::no ACL test ran: check the test names in this step"
+            exit 1
+          fi
+          {
+            echo "### Windows ACL tests"
+            echo '```'
+            printf '%s\n' "$results"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          skipped="$(printf '%s\n' "$results" | sed -n -E 's/^ *--- SKIP: ([^ ]+).*/\1/p')"
+          for name in $skipped; do
+            echo "::warning title=ACL test skipped::$name skipped: this runner's token bypasses ACLs, its rule is proven by the NT status logic tests only"
+          done
+
       - name: Build
         run: go build -trimpath ./cmd/dirloom
 
