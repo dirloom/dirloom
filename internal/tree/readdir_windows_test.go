@@ -395,10 +395,10 @@ func setRetryDelays(t *testing.T, delays ...time.Duration) {
 	t.Cleanup(func() { retryDelays = old })
 }
 
-// markDeletePending deletes dir, a file or an empty directory, through a
-// handle it keeps open: until the handle closes, dir is being deleted, and
-// Windows refuses to open it, or any path beneath it, with
-// ERROR_ACCESS_DENIED (STATUS_DELETE_PENDING).
+// markDeletePending deletes dir, a file, an empty directory or a link (never
+// its target), through a handle it keeps open: until the handle closes, dir
+// is being deleted, and Windows refuses to open it, or any path beneath it,
+// with ERROR_ACCESS_DENIED (STATUS_DELETE_PENDING).
 func markDeletePending(t *testing.T, dir string) func() {
 	t.Helper()
 	p, err := windows.UTF16PtrFromString(dir)
@@ -407,7 +407,7 @@ func markDeletePending(t *testing.T, dir string) func() {
 	}
 	h, err := windows.CreateFile(p, windows.DELETE|windows.SYNCHRONIZE,
 		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE, nil,
-		windows.OPEN_EXISTING, windows.FILE_FLAG_BACKUP_SEMANTICS, 0)
+		windows.OPEN_EXISTING, windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
