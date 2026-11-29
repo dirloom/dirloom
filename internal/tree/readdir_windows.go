@@ -158,22 +158,31 @@ var lstatProbe = openShared
 
 // openShared calls CreateFile as syscall.Open does for O_RDONLY, with
 // FILE_SHARE_DELETE added, and reports a deletion in progress as
-// errDeletePending. The NT status is read on the thread that made the call,
-// before any other system call can change it.
+// errDeletePending.
 func openShared(location string, attrs uint32) (windows.Handle, error) {
 	if location == "" {
 		return windows.InvalidHandle, &os.PathError{Op: "open", Path: location, Err: syscall.ENOENT}
 	}
-	name, err := windows.UTF16PtrFromString(longPathForOS(location))
+	return openExisting(location, longPathForOS(location), windows.GENERIC_READ, attrs)
+}
+
+// openExisting opens the existing entry name with access, sharing read,
+// write and delete, and reports a deletion in progress as errDeletePending:
+// Win32 maps STATUS_DELETE_PENDING and STATUS_ACCESS_DENIED to the same
+// ERROR_ACCESS_DENIED, so the NT status is read on the thread that made the
+// call, before any other system call can change it. location names the entry
+// in errors; name is the path CreateFile receives (anomalies A10, A15, A16).
+func openExisting(location, name string, access, attrs uint32) (windows.Handle, error) {
+	p, err := windows.UTF16PtrFromString(name)
 	if err != nil {
 		return windows.InvalidHandle, &os.PathError{Op: "open", Path: location, Err: err}
 	}
 	deletePendingKnown := procRtlGetLastNtStatus.Find() == nil
 	runtime.LockOSThread()
-	h, err := windows.CreateFile(name, windows.GENERIC_READ,
+	h, err := windows.CreateFile(p, access,
 		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE, nil,
 		windows.OPEN_EXISTING, attrs, 0)
-	if errors.Is(err, windows.ERROR_ACCESS_DENIED) && deletePendingKnown && lastNTStatus() == windows.STATUS_DELETE_PENDING {
+	if errors.Is(err, windows.ERROR_ACCESS_DENIED) && deletePendingKnown && ntStatus() == windows.STATUS_DELETE_PENDING {
 		err = errDeletePending
 	}
 	runtime.UnlockOSThread()
@@ -184,6 +193,11 @@ func openShared(location string, attrs uint32) (windows.Handle, error) {
 }
 
 var procRtlGetLastNtStatus = windows.NewLazySystemDLL("ntdll.dll").NewProc("RtlGetLastNtStatus")
+
+// ntStatus reads the NT status of a refused open. Tests change it, to refuse
+// an open as a denied ACL would where the token bypasses ACLs, as on CI
+// runners.
+var ntStatus = lastNTStatus
 
 // lastNTStatus returns the NT status of the last failed system call of this
 // thread; Win32 maps STATUS_DELETE_PENDING and STATUS_ACCESS_DENIED to the
