@@ -26,22 +26,20 @@ var heldHandles atomic.Int64
 // which also covers a mounted volume folder. The tag decides, not the mode Go
 // derives from it: ModeIrregular by default since Go 1.23, ModeSymlink with
 // GODEBUG=winsymlink=0. The tag is read through a handle opened on the entry
-// itself, never on its target, and closed before returning.
+// itself, never on its target, and closed before returning. An entry being
+// deleted is reported as no longer existing, never as a denied permission
+// (anomaly A16).
 func IsJunction(path string, info fs.FileInfo) (bool, error) {
 	data, ok := info.Sys().(*syscall.Win32FileAttributeData)
 	if !ok || data.FileAttributes&windows.FILE_ATTRIBUTE_REPARSE_POINT == 0 {
 		return false, nil
 	}
-	name, err := windows.UTF16PtrFromString(extendedPath(path))
+	// Attributes only, and every share mode, so reading the tag never locks
+	// the entry.
+	handle, err := openExisting(path, extendedPath(path), windows.FILE_READ_ATTRIBUTES,
+		windows.FILE_FLAG_OPEN_REPARSE_POINT|windows.FILE_FLAG_BACKUP_SEMANTICS)
 	if err != nil {
-		return false, &os.PathError{Op: "open", Path: path, Err: err}
-	}
-	// Every share mode, so reading the tag never locks the entry.
-	handle, err := windows.CreateFile(name, windows.FILE_READ_ATTRIBUTES,
-		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE, nil,
-		windows.OPEN_EXISTING, windows.FILE_FLAG_OPEN_REPARSE_POINT|windows.FILE_FLAG_BACKUP_SEMANTICS, 0)
-	if err != nil {
-		return false, &os.PathError{Op: "open", Path: path, Err: err}
+		return false, err
 	}
 	heldHandles.Add(1)
 	defer func() {
