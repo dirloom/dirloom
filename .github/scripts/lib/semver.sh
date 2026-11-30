@@ -160,7 +160,8 @@ semver_update_decision() {
 # MAJOR.MINOR.PATCH core; build metadata does not count. Returns 1 for a
 # pre-release, and 2 when VERSION is not a SemVer 2.0.0 version. The package
 # channels take stable releases only (v0.4.0-rc1 plan, §3.10). It stays out of
-# the copied block: the bucket seed makes the same check inline.
+# the block that the bucket seed copies: the bucket's updater refuses a
+# pre-release inline (dirloom/scoop-bucket#11).
 semver_is_stable() {
   if ! semver_valid "$1"; then
     echo "not a SemVer 2.0.0 version: '${1}'" >&2

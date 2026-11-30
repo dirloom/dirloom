@@ -106,11 +106,13 @@ GitHub Releases, and on manual `workflow_dispatch`. Scoop, Homebrew and Winget
 carry **stable releases only**: published GitHub Pre-releases (`vX.Y.Z-aN`,
 `vX.Y.Z-rcN`, and any other SemVer prerelease identifier) skip those jobs, so
 the channels stay on the last stable tag. A manual run is a catch-up for a
-stable release: its first job refuses any tag that is not a SemVer version
-without a prerelease identifier, before the package jobs start, and
-`update-scoop.sh` and `update-homebrew.sh` refuse such a tag themselves (CTO,
-2026-11-30). No path sends a prerelease to these channels. The workflow uses the
-protected `package-publishing` environment. The bot token is never available to
+stable release. The first job of every run refuses a tag that is not a SemVer
+version without a prerelease identifier, before the package jobs start; a
+prerelease tag published as a stable GitHub Release fails the run as well.
+`update-scoop.sh`, `update-homebrew.sh` and `update-winget.ps1` refuse such a
+tag themselves (CTO, 2026-11-30). A run uses the workflow of its branch: `main`
+takes this policy when the release branch is merged into it. The workflow uses
+the protected `package-publishing` environment. The bot token is never available to
 pull-request workflows.
 
 The Scoop updater moves the manifest only to a newer version under SemVer

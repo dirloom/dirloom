@@ -2,6 +2,7 @@ package packaging_test
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -180,6 +181,15 @@ func TestPackageWorkflowTakesStableReleasesOnly(t *testing.T) {
 	if strings.Contains(gate, "environment:") || strings.Contains(gate, "secrets.") {
 		t.Error("the stable-tag job must refuse a tag before any protected environment or secret")
 	}
+	// The gate must fail the run when it refuses: no continue-on-error, and no
+	// condition but the job's own, which skips only a published pre-release.
+	if strings.Contains(gate, "continue-on-error") {
+		t.Error("the stable-tag job must not continue on error")
+	}
+	if n := strings.Count(gate, "if:"); n != 1 {
+		t.Errorf("the stable-tag job has %d conditions, want only its job condition", n)
+	}
+	tag := regexp.MustCompile(`(?m)^\s+TAG: (.+)$`).FindStringSubmatch(gate)
 
 	for _, id := range []string{"scoop", "homebrew", "winget"} {
 		job, ok := jobs[id]
@@ -187,16 +197,88 @@ func TestPackageWorkflowTakesStableReleasesOnly(t *testing.T) {
 			t.Errorf("update-packages.yml has no %s job", id)
 			continue
 		}
-		if !strings.Contains(job, "    needs: stable-tag\n") {
+		if !regexp.MustCompile(`(?m)^    needs: (stable-tag|\[\s*stable-tag\s*\])$`).MatchString(job) {
 			t.Errorf("the %s job must need stable-tag", id)
 		}
 		// An if of its own would replace the implicit success() of needs, and
 		// workflow_dispatch was the way around the pre-release check.
-		if strings.Contains(job, "\n    if:") || strings.HasPrefix(job, "    if:") || strings.Contains(job, "workflow_dispatch") {
+		if strings.Contains(job, "if:") || strings.Contains(job, "workflow_dispatch") || strings.Contains(job, "continue-on-error") {
 			t.Errorf("the %s job must not have a condition of its own:\n%s", id, job)
+		}
+		// The job distributes the tag the gate checked.
+		if got := regexp.MustCompile(`(?m)^\s+TAG: (.+)$`).FindStringSubmatch(job); tag == nil || got == nil || got[1] != tag[1] {
+			t.Errorf("the %s job must take the TAG the stable-tag job checked", id)
 		}
 	}
 	if len(jobs) != 4 {
 		t.Errorf("update-packages.yml has %d jobs, want stable-tag, scoop, homebrew and winget", len(jobs))
+	}
+}
+
+// wingetStablePattern returns the pattern update-winget.ps1 checks a version
+// with.
+func wingetStablePattern(t *testing.T) *regexp.Regexp {
+	t.Helper()
+	body, err := os.ReadFile(filepath.Join(repoRoot(t), ".github", "scripts", "update-winget.ps1"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := regexp.MustCompile(`(?m)^\$StableSemVer = '([^']+)'`).FindSubmatch(body)
+	if m == nil {
+		t.Fatal("update-winget.ps1 has no $StableSemVer pattern")
+	}
+	return regexp.MustCompile(string(m[1]))
+}
+
+// The Winget script cannot source semver.sh: its pattern must accept exactly
+// the versions semver_is_stable accepts.
+func TestWingetStablePatternAgreesWithSemver(t *testing.T) {
+	pattern := wingetStablePattern(t)
+	versions := []string{
+		"0.0.0", "0.4.0", "0.4.1", "10.0.0", "99999999999999999999.0.0", "1.0.0+001", "1.0.0+exp.sha-5114f85", "1.0.0+-",
+		"0.4.0-a8", "0.4.0-rc1", "1.0.0-rc.1", "1.0.0-rc.1+build", "1.0.0-0a", "0.4.0--", "1.0.0-x-y",
+		"", "v0.4.0", "0.4", "0.4.0.1", "01.0.0", "0.04.0", "0.4.00", "0.4.0-", "0.4.0+", "1.0.0+a..b", "1.0.0+a+b",
+		"0.4.0-é", " 0.4.0", "0.4.0 ", "1.0.0+é",
+	}
+	var queries []semverQuery
+	for _, v := range versions {
+		queries = append(queries, semverQuery{"semver_is_stable", v, ""})
+	}
+	for i, got := range runSemver(t, bashPath(t), nil, queries) {
+		v := versions[i]
+		if want := got.status == 0; pattern.MatchString(v) != want {
+			t.Errorf("update-winget.ps1 accepts %q: %v; semver_is_stable: %v", v, pattern.MatchString(v), want)
+		}
+	}
+	for _, v := range []string{"0.4.0\n", "0.4.0\r\n"} {
+		if pattern.MatchString(v) {
+			t.Errorf("update-winget.ps1 accepts %q", v)
+		}
+	}
+}
+
+func TestUpdateWingetRefusesAPreRelease(t *testing.T) {
+	pwsh, err := exec.LookPath("pwsh")
+	if err != nil {
+		if os.Getenv("CI") != "" {
+			t.Fatal("pwsh is required on CI")
+		}
+		t.Skip("pwsh is not installed")
+	}
+	script := filepath.Join(repoRoot(t), ".github", "scripts", "update-winget.ps1")
+	for _, tag := range []string{"v0.4.0-rc1", "v0.4.0-a8", "v0.5.0-rc.1+meta", "v0.4"} {
+		t.Run(tag, func(t *testing.T) {
+			cmd := exec.Command(pwsh, "-NoProfile", "-NonInteractive", "-File", script)
+			cmd.Dir = t.TempDir()
+			cmd.Env = append(os.Environ(), "TAG="+tag, "GH_TOKEN=", "GITHUB_TOKEN=", "PACKAGE_BOT_TOKEN=")
+			out, err := cmd.CombinedOutput()
+			if err == nil {
+				t.Fatalf("TAG=%s: the script succeeded:\n%s", tag, out)
+			}
+			want := "Refusing a version that is not a stable SemVer release in the Winget channel: " + strings.TrimPrefix(tag, "v")
+			if !strings.Contains(string(out), want) {
+				t.Fatalf("TAG=%s: output lacks %q:\n%s", tag, want, out)
+			}
+		})
 	}
 }
