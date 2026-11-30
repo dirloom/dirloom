@@ -16,7 +16,7 @@ if ([string]::IsNullOrWhiteSpace($Tag)) {
 }
 $Version = $Tag.TrimStart('v')
 # Only stable releases feed the Winget channel, also when this script runs on
-# its own (v0.4.0-rc1 plan, §3.10): a SemVer 2.0.0 version without a
+# its own (v0.4.0-rc1 plan, §3.11): a SemVer 2.0.0 version without a
 # pre-release identifier. The package workflow first checks the tag with
 # semver.sh; internal/packaging tests keep this pattern in agreement with it.
 $StableSemVer = '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?\z'

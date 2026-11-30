@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   # Scoop, Homebrew and Winget carry stable releases only (v0.4.0-rc1 plan,
-  # §3.10). A published GitHub Pre-release skips every job. A manual run is a
+  # §3.11). A published GitHub Pre-release skips every job. A manual run is a
   # catch-up for a stable release: its tag is refused unless it is a SemVer
   # version without a pre-release identifier, before any job reaches the
   # package-publishing environment.

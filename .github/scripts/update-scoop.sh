@@ -17,7 +17,7 @@ if ! semver_valid "$VERSION"; then
   exit 1
 fi
 # Only stable releases feed the Scoop channel, also on a manual run (v0.4.0-rc1
-# plan, §3.10).
+# plan, §3.11).
 if ! semver_is_stable "$VERSION"; then
   echo "Refusing a pre-release in the Scoop channel: ${VERSION}" >&2
   exit 1

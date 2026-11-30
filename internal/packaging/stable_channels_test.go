@@ -10,7 +10,7 @@ import (
 )
 
 // Scoop, Homebrew and Winget carry stable releases only, also on a manual run
-// of the package workflow (v0.4.0-rc1 plan, §3.10).
+// of the package workflow (v0.4.0-rc1 plan, §3.11).
 
 func TestSemverIsStable(t *testing.T) {
 	cases := map[string]int{

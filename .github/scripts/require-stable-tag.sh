@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Refuse a tag that is not a stable SemVer 2.0.0 release. Scoop, Homebrew and
 # Winget carry stable releases only, also when a maintainer runs the package
-# workflow by hand (CTO, 2026-11-30; v0.4.0-rc1 plan, §3.10). A pre-release is
+# workflow by hand (CTO, 2026-11-30; v0.4.0-rc1 plan, §3.11). A pre-release is
 # never distributed through them; a stable release can still be distributed
 # again by hand.
 

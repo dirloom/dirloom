@@ -17,7 +17,7 @@ source "${SCRIPT_DIR}/lib/patch-homebrew-cask.sh"
 source "${SCRIPT_DIR}/lib/semver.sh"
 
 # Only stable releases feed the Homebrew channel, also when the tap's recovery
-# workflow runs this script by hand (v0.4.0-rc1 plan, §3.10).
+# workflow runs this script by hand (v0.4.0-rc1 plan, §3.11).
 if ! semver_valid "$VERSION"; then
   echo "Not a SemVer 2.0.0 version: ${VERSION}" >&2
   exit 1

@@ -77,7 +77,7 @@ func TestUpdateScoopScriptDecision(t *testing.T) {
 		{"stable with build metadata", "0.3.3", "v0.4.0+meta", 0, "", true},
 		{"first manifest", "", "v0.3.3", 0, "", true},
 		{"already there", "0.4.0", "v0.4.0", 0, "Scoop manifest already at 0.4.0", false},
-		// Only stable releases feed the channel (plan §3.10): a pre-release is
+		// Only stable releases feed the channel (plan §3.11): a pre-release is
 		// refused before any call, whatever the manifest holds.
 		{"alpha to rc", "0.4.0-a8", "v0.4.0-rc1", 1, "Refusing a pre-release in the Scoop channel: 0.4.0-rc1", false},
 		{"stable to its rc", "0.4.0", "v0.4.0-rc1", 1, "Refusing a pre-release in the Scoop channel: 0.4.0-rc1", false},
