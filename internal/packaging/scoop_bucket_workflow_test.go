@@ -13,7 +13,7 @@ import (
 // appended to $FAKE_LOG.
 var bucketFakeTools = map[string]string{
 	"gh": `#!/usr/bin/env bash
-echo "gh $*" >>"$FAKE_LOG"
+echo "gh $* [token=${GH_TOKEN:-}]" >>"$FAKE_LOG"
 case "$1 $2" in
 "api repos/dirloom/dirloom/releases/latest")
   echo '{"payload": "read by the fake python3"}'
@@ -44,10 +44,12 @@ if [[ "$1" == diff ]]; then
   exit 1 # the manifest changed
 fi
 `,
+	// The fake sha256sum prints the hash that checksums.txt lists, unless
+	// FAKE_ACTUAL_X64 gives the archive another one.
 	"sha256sum": `#!/usr/bin/env bash
 for f in "$@"; do
   case "$f" in
-  *x86_64.zip) echo "$HASH_X64  $f" ;;
+  *x86_64.zip) echo "${FAKE_ACTUAL_X64:-$HASH_X64}  $f" ;;
   *arm64.zip) echo "$HASH_ARM  $f" ;;
   esac
 done
@@ -74,7 +76,7 @@ if [[ "$1" == -c ]]; then
   *) echo "unexpected python3 -c $2" >&2; exit 98 ;;
   esac
 elif [[ "$1" == - ]]; then
-  cat >/dev/null
+  cat >"$FAKE_LOG.py"
   echo "python3 write manifest" >>"$FAKE_LOG"
 fi
 `,
@@ -140,6 +142,9 @@ func TestScoopBucketWorkflowScenarios(t *testing.T) {
 		{"manifest version null", "NULL", "v0.4.0", "False", "0", 2, "not a SemVer 2.0.0 version: 'None'", false},
 		{"manifest version with a v", "v0.4.0", "v0.4.1", "False", "0", 2, "not a SemVer 2.0.0 version: 'v0.4.0'", false},
 		{"PR already open", "0.3.3", "v0.4.0", "False", "1", 0, "Scoop PR already open for 0.4.0", false},
+		// The only refusal that comes after the downloads: the x86_64 archive
+		// does not have the hash that checksums.txt lists.
+		{"checksum mismatch", "0.3.3", "v0.4.0", "False", "0", 1, "", false},
 	}
 	bin := t.TempDir()
 	for name, body := range bucketFakeTools {
@@ -191,7 +196,12 @@ exec bash "$1"`
 				"HASH_ARM="+strings.Repeat("b", 64),
 				"SOURCE_GH_TOKEN=fake-source-token-for-tests",
 				"APP_GH_TOKEN=fake-app-token-for-tests",
+				// mktemp -d of the script then stays in this test's directory.
+				"TMPDIR="+filepath.ToSlash(t.TempDir()),
 			)
+			if c.name == "checksum mismatch" {
+				cmd.Env = append(cmd.Env, "FAKE_ACTUAL_X64="+strings.Repeat("c", 64))
+			}
 			out, err := cmd.CombinedOutput()
 			status := 0
 			if err != nil {
@@ -217,9 +227,45 @@ exec bash "$1"`
 				t.Fatalf("manifest written %v, PR opened %v, want %v\n--- calls ---\n%s--- output ---\n%s",
 					wrote, opened, c.updates, calls, out)
 			}
-			if downloaded := strings.Contains(calls, "gh release download"); downloaded != c.updates {
+			wantDownload := c.updates || c.name == "checksum mismatch"
+			if downloaded := strings.Contains(calls, "gh release download"); downloaded != wantDownload {
 				t.Fatalf("release downloaded %v, want %v: a refusal must come before any download\n--- calls ---\n%s",
-					downloaded, c.updates, calls)
+					downloaded, wantDownload, calls)
+			}
+			// The release is read with the workflow token, the bucket written
+			// with the App token.
+			for _, line := range strings.Split(strings.TrimSpace(calls), "\n") {
+				var want string
+				switch {
+				case strings.HasPrefix(line, "gh api "), strings.HasPrefix(line, "gh release download "):
+					want = "[token=fake-source-token-for-tests]"
+				case strings.HasPrefix(line, "gh pr "):
+					want = "[token=fake-app-token-for-tests]"
+				default:
+					continue
+				}
+				if !strings.HasSuffix(line, want) {
+					t.Errorf("%q does not run with %s", line, want)
+				}
+			}
+			if c.updates {
+				program, err := os.ReadFile(logPath + ".py")
+				if err != nil {
+					t.Fatal(err)
+				}
+				version := strings.TrimPrefix(c.tag, "v")
+				download := "https://github.com/dirloom/dirloom/releases/download/" + c.tag + "/"
+				for _, want := range []string{
+					`manifest["version"] = "` + version + `"`,
+					`manifest["architecture"]["64bit"]["url"] = "` + download + `dirloom_Windows_x86_64.zip"`,
+					`manifest["architecture"]["64bit"]["hash"] = "` + strings.Repeat("a", 64) + `"`,
+					`manifest["architecture"]["arm64"]["url"] = "` + download + `dirloom_Windows_arm64.zip"`,
+					`manifest["architecture"]["arm64"]["hash"] = "` + strings.Repeat("b", 64) + `"`,
+				} {
+					if !strings.Contains(string(program), want) {
+						t.Errorf("the manifest writer lacks %s:\n%s", want, program)
+					}
+				}
 			}
 		})
 	}

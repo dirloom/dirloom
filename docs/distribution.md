@@ -116,8 +116,10 @@ replaces `0.4.0-rc1`, and a release candidate never replaces its stable
 release. It refuses a tag or a manifest version that is not SemVer. GNU
 `sort -V`, used before, put `0.4.0` before `0.4.0-rc1`. The scheduled updater
 of `dirloom/scoop-bucket` must compare the same way. Its seed,
-`packaging/scoop/update.yml`, is the workflow of dirloom/scoop-bucket#11. It
-carries copies of the comparator and of the decision of `update-scoop.sh`, each
+`packaging/scoop/update.yml`, is the workflow of dirloom/scoop-bucket#11 at
+`5d0d941`. It reads the release with the workflow token and writes the bucket
+with a GitHub App token, from the bucket's `DIRLOOM_PACKAGE_APP_CLIENT_ID`
+variable and `DIRLOOM_PACKAGE_APP_PRIVATE_KEY` secret. It carries copies of the comparator and of the decision of `update-scoop.sh`, each
 naming its source, which the tests keep identical. It takes only a stable
 release: it refuses a pre-release even when GitHub does not flag one, and it
 refuses before any download. The tests run its scenarios with fake tools.
