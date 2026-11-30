@@ -78,7 +78,7 @@ does not control, and `GOPROXY=direct` always fails until a zippable stable rele
   `go` build the module zip of the commit with the proxy's code path, and the release workflow runs it again on
   the tag before it builds the draft;
 - not rely on `retract`, which the simulation shows has no effect;
-- check the published tag at G4/G5, below, and leave the `@latest` outcome to the CTO.
+- check the published tag at G4/G5, below, and record the `@latest` outcome.
 
 ## Check of a published tag (G4/G5)
 
@@ -107,8 +107,9 @@ It exits 1 when the named version does not install, with the expected module ver
 both modes, 2 on a usage error, and 3 when the tool itself fails, keeping its work directory and writing its
 log. Each go command is stopped after 10 minutes. `@latest` does not have to install the release candidate: its outcome is recorded for the CTO.
 The CTO accepted A14 for RC1 on 2026-11-28: an outcome that reproduces the simulation does not block the publication, and any other outcome goes to the CTO. Restoring `go install` is a condition of `v0.4.0`.
-The verdict of the report applies that decision. When the named version installs in neither mode, it leaves to the
-reader the comparison with the failures of the simulation: it does not match the text of a go command's error.
+The verdict of the report applies that decision. An install with `GOPROXY=direct` cannot reproduce the simulation and
+goes to the CTO. Any other outcome may reproduce it, or fail for another reason: the verdict names the variant and the
+columns of the simulation to compare it with, since it does not match the text of a go command's error.
 [`results/check-v0.4.0-a8.md`](results/check-v0.4.0-a8.md) keeps the verdict the tool wrote before that decision.
 
 The tag is public from G3, and querying the proxy for it records `v0.4.0-rc1` in proxy.golang.org and
