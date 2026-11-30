@@ -268,9 +268,12 @@ func TestUpdateWingetRefusesAPreRelease(t *testing.T) {
 	script := filepath.Join(repoRoot(t), ".github", "scripts", "update-winget.ps1")
 	for _, tag := range []string{"v0.4.0-rc1", "v0.4.0-a8", "v0.5.0-rc.1+meta", "v0.4"} {
 		t.Run(tag, func(t *testing.T) {
-			cmd := exec.Command(pwsh, "-NoProfile", "-NonInteractive", "-File", script)
+			// PowerShell's error view colors and wraps a message at the
+			// console width: print the exception's message as it is.
+			runner := `try { & $env:WINGET_SCRIPT; exit 0 } catch { [Console]::Out.WriteLine($_.Exception.Message); exit 1 }`
+			cmd := exec.Command(pwsh, "-NoProfile", "-NonInteractive", "-Command", runner)
 			cmd.Dir = t.TempDir()
-			cmd.Env = append(os.Environ(), "TAG="+tag, "GH_TOKEN=", "GITHUB_TOKEN=", "PACKAGE_BOT_TOKEN=")
+			cmd.Env = append(os.Environ(), "WINGET_SCRIPT="+script, "TAG="+tag, "GH_TOKEN=", "GITHUB_TOKEN=", "PACKAGE_BOT_TOKEN=")
 			out, err := cmd.CombinedOutput()
 			if err == nil {
 				t.Fatalf("TAG=%s: the script succeeded:\n%s", tag, out)
