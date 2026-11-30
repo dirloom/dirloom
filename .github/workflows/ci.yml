@@ -67,6 +67,19 @@ jobs:
         shell: bash
         run: go test -coverprofile=coverage.out ./...
 
+      # The tests that deny the current user through a real ACL skip where the
+      # token bypasses ACLs, as it does on GitHub's Windows runner, and a quiet
+      # go test hides a skip (A17 of the v0.4.0-rc1 plan). The script reads
+      # go test -json and requires a result for each of them: a skip is a
+      # warning with its reason, a failure, a missing test or a failing go
+      # test an error. The logic tests that prove the denial rule in CI must
+      # pass. The job summary counts them, and the step log holds the go test
+      # output and its raw JSON. It runs even when the Test step failed.
+      - name: Report the Windows ACL tests
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        shell: pwsh
+        run: ./.github/scripts/report-acl-tests.ps1
+
       - name: Build
         run: go build -trimpath ./cmd/dirloom
 
