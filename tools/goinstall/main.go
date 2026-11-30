@@ -340,16 +340,45 @@ func checkPublished(args []string) {
 		o := results[m.name][named+1]
 		fmt.Fprintf(&r, "- %s: `go install …@latest` exits %d: %s.\n", m.title, o.exit, o.summary)
 	}
-	if pass {
-		fmt.Fprintf(&r, "\nThe named version installs in both modes.\n")
-	} else {
-		fmt.Fprintf(&r, "\nThe named version does not install in every mode: A14 stays open, and the result goes to the CTO.\n")
-	}
-	fmt.Fprintf(&r, "\n`@latest` does not have to install %s; a failing `@latest` needs an explicit CTO arbitration.\n", version)
+	fmt.Fprintf(&r, "\n%s", verdict(version, results["public"][named].ok, results["direct"][named].ok))
 	x.finish(r.String())
 	if !pass {
 		os.Exit(1)
 	}
+}
+
+// verdict states what the outcome of check means under the CTO's decision on
+// A14 (v0.4.0-rc1 plan, §3.6): A14 is accepted for RC1; an outcome that
+// reproduces #103 does not block the publication (G6); any other outcome goes
+// to the CTO; restoring go install is a condition of the stable v0.4.0.
+//
+// #103 predicts, while v0.3.3 is the latest release, that the named version
+// fails with GOPROXY=direct and installs through the public proxy only while
+// the proxy lists the zippable tags only. Whether a failure through the public
+// proxy is the one #103 predicts is left to the reader: the verdict does not
+// match the text of a go command's error.
+func verdict(version string, public, direct bool) string {
+	var b strings.Builder
+	switch {
+	case public && !direct:
+		b.WriteString("The named version installs through the public proxy and fails with `GOPROXY=direct`. " +
+			"This reproduces #103, for a proxy that lists the zippable tags only: it does not block the publication (G6).\n")
+	case !public && !direct:
+		b.WriteString("The named version installs in neither mode. #103 predicts this only while the public proxy " +
+			"lists the unzippable tags, with the failure `loading deprecation … v0.3.3: verifying go.mod … 404`. " +
+			"Compare the failures above with `tools/goinstall/results/simulate.md`: if they are those of #103, " +
+			"the outcome reproduces #103 and does not block the publication (G6); otherwise the result goes to the CTO.\n")
+	case public && direct:
+		b.WriteString("The named version installs in both modes. This does not reproduce #103, in which " +
+			"`GOPROXY=direct` fails while `v0.3.3` is the latest release: the result goes to the CTO.\n")
+	default:
+		b.WriteString("The named version installs with `GOPROXY=direct` and not through the public proxy. " +
+			"This does not reproduce #103: the result goes to the CTO.\n")
+	}
+	fmt.Fprintf(&b, "\nA14 is accepted for RC1 (plan §3.6): an outcome that reproduces #103 does not block the publication, "+
+		"and any other outcome goes to the CTO. `@latest` does not have to install %s. "+
+		"Restoring `go install`, `@latest` included, is a condition of the stable `v0.4.0`.\n", version)
+	return b.String()
 }
 
 func (x *experiment) header(r *strings.Builder) {

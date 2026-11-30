@@ -107,6 +107,9 @@ It exits 1 when the named version does not install, with the expected module ver
 both modes, 2 on a usage error, and 3 when the tool itself fails, keeping its work directory and writing its
 log. Each go command is stopped after 10 minutes. `@latest` does not have to install the release candidate: its outcome is recorded for the CTO.
 The CTO accepted A14 for RC1 on 2026-11-28: an outcome that reproduces the simulation does not block the publication, and any other outcome goes to the CTO. Restoring `go install` is a condition of `v0.4.0`.
+The verdict of the report applies that decision. When the named version installs in neither mode, it leaves to the
+reader the comparison with the failures of the simulation: it does not match the text of a go command's error.
+[`results/check-v0.4.0-a8.md`](results/check-v0.4.0-a8.md) keeps the verdict the tool wrote before that decision.
 
 The tag is public from G3, and querying the proxy for it records `v0.4.0-rc1` in proxy.golang.org and
 sum.golang.org, as any user can.
