@@ -1,0 +1,56 @@
+{"Time":"2026-11-30T09:16:16.344538+01:00","Action":"start","Package":"github.com/dirloom/dirloom/internal/tree"}
+{"Time":"2026-11-30T09:16:16.4676472+01:00","Action":"start","Package":"github.com/dirloom/dirloom/internal/cli"}
+{"Time":"2026-11-30T09:16:16.7660041+01:00","Action":"run","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestJunctionDeniedStaysDenied"}
+{"Time":"2026-11-30T09:16:16.7660041+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestJunctionDeniedStaysDenied","Output":"=== RUN   TestJunctionDeniedStaysDenied\n"}
+{"Time":"2026-11-30T09:16:16.8295541+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestJunctionDeniedStaysDenied","Output":"--- PASS: TestJunctionDeniedStaysDenied (0.06s)\n"}
+{"Time":"2026-11-30T09:16:16.8295541+01:00","Action":"pass","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestJunctionDeniedStaysDenied","Elapsed":0.06}
+{"Time":"2026-11-30T09:16:16.8295541+01:00","Action":"run","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir"}
+{"Time":"2026-11-30T09:16:16.8295541+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir","Output":"=== RUN   TestReadDirFailsLikeOSReadDir\n"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"run","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/NUL_in_path"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/NUL_in_path","Output":"=== RUN   TestReadDirFailsLikeOSReadDir/NUL_in_path\n"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/NUL_in_path","Output":"--- PASS: TestReadDirFailsLikeOSReadDir/NUL_in_path (0.00s)\n"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"pass","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/NUL_in_path","Elapsed":0}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"run","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/empty_path"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/empty_path","Output":"=== RUN   TestReadDirFailsLikeOSReadDir/empty_path\n"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/empty_path","Output":"--- PASS: TestReadDirFailsLikeOSReadDir/empty_path (0.00s)\n"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"pass","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/empty_path","Elapsed":0}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"run","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/missing"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/missing","Output":"=== RUN   TestReadDirFailsLikeOSReadDir/missing\n"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/missing","Output":"--- PASS: TestReadDirFailsLikeOSReadDir/missing (0.00s)\n"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"pass","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/missing","Elapsed":0}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"run","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/missing_parent"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/missing_parent","Output":"=== RUN   TestReadDirFailsLikeOSReadDir/missing_parent\n"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/missing_parent","Output":"--- PASS: TestReadDirFailsLikeOSReadDir/missing_parent (0.00s)\n"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"pass","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/missing_parent","Elapsed":0}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"run","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/a_file"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/a_file","Output":"=== RUN   TestReadDirFailsLikeOSReadDir/a_file\n"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/a_file","Output":"--- PASS: TestReadDirFailsLikeOSReadDir/a_file (0.00s)\n"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"pass","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/a_file","Elapsed":0}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"run","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/a_file's_child"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/a_file's_child","Output":"=== RUN   TestReadDirFailsLikeOSReadDir/a_file's_child\n"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/a_file's_child","Output":"--- PASS: TestReadDirFailsLikeOSReadDir/a_file's_child (0.00s)\n"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"pass","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/a_file's_child","Elapsed":0}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"run","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/list_permission_denied"}
+{"Time":"2026-11-30T09:16:16.8300695+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/list_permission_denied","Output":"=== RUN   TestReadDirFailsLikeOSReadDir/list_permission_denied\n"}
+{"Time":"2026-11-30T09:16:16.8592477+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/list_permission_denied","Output":"--- PASS: TestReadDirFailsLikeOSReadDir/list_permission_denied (0.03s)\n"}
+{"Time":"2026-11-30T09:16:16.859711+01:00","Action":"pass","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir/list_permission_denied","Elapsed":0.03}
+{"Time":"2026-11-30T09:16:16.8602138+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir","Output":"--- PASS: TestReadDirFailsLikeOSReadDir (0.03s)\n"}
+{"Time":"2026-11-30T09:16:16.8602138+01:00","Action":"pass","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirFailsLikeOSReadDir","Elapsed":0.03}
+{"Time":"2026-11-30T09:16:16.8602138+01:00","Action":"run","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirNeverRetriesADeniedAccess"}
+{"Time":"2026-11-30T09:16:16.8602138+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirNeverRetriesADeniedAccess","Output":"=== RUN   TestReadDirNeverRetriesADeniedAccess\n"}
+{"Time":"2026-11-30T09:16:16.8823609+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirNeverRetriesADeniedAccess","Output":"--- PASS: TestReadDirNeverRetriesADeniedAccess (0.02s)\n"}
+{"Time":"2026-11-30T09:16:16.8823609+01:00","Action":"pass","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestReadDirNeverRetriesADeniedAccess","Elapsed":0.02}
+{"Time":"2026-11-30T09:16:16.8823609+01:00","Action":"run","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestGitIgnoreDeniedStaysDenied"}
+{"Time":"2026-11-30T09:16:16.8823609+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestGitIgnoreDeniedStaysDenied","Output":"=== RUN   TestGitIgnoreDeniedStaysDenied\n"}
+{"Time":"2026-11-30T09:16:16.9192576+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestGitIgnoreDeniedStaysDenied","Output":"--- PASS: TestGitIgnoreDeniedStaysDenied (0.04s)\n"}
+{"Time":"2026-11-30T09:16:16.9192576+01:00","Action":"pass","Package":"github.com/dirloom/dirloom/internal/tree","Test":"TestGitIgnoreDeniedStaysDenied","Elapsed":0.04}
+{"Time":"2026-11-30T09:16:16.9192576+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Output":"PASS\n"}
+{"Time":"2026-11-30T09:16:16.9209546+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/tree","Output":"ok  \tgithub.com/dirloom/dirloom/internal/tree\t0.576s\n"}
+{"Time":"2026-11-30T09:16:16.9209546+01:00","Action":"pass","Package":"github.com/dirloom/dirloom/internal/tree","Elapsed":0.576}
+{"Time":"2026-11-30T09:16:17.1906072+01:00","Action":"run","Package":"github.com/dirloom/dirloom/internal/cli","Test":"TestWindowsACLDeniedDirectory"}
+{"Time":"2026-11-30T09:16:17.1906072+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/cli","Test":"TestWindowsACLDeniedDirectory","Output":"=== RUN   TestWindowsACLDeniedDirectory\n"}
+{"Time":"2026-11-30T09:16:17.4072358+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/cli","Test":"TestWindowsACLDeniedDirectory","Output":"--- PASS: TestWindowsACLDeniedDirectory (0.22s)\n"}
+{"Time":"2026-11-30T09:16:17.4072358+01:00","Action":"pass","Package":"github.com/dirloom/dirloom/internal/cli","Test":"TestWindowsACLDeniedDirectory","Elapsed":0.22}
+{"Time":"2026-11-30T09:16:17.4072358+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/cli","Output":"PASS\n"}
+{"Time":"2026-11-30T09:16:17.4102248+01:00","Action":"output","Package":"github.com/dirloom/dirloom/internal/cli","Output":"ok  \tgithub.com/dirloom/dirloom/internal/cli\t0.943s\n"}
+{"Time":"2026-11-30T09:16:17.4102248+01:00","Action":"pass","Package":"github.com/dirloom/dirloom/internal/cli","Elapsed":0.943}
