@@ -331,8 +331,15 @@ func TestScoopBucketWorkflowCopiesTheSemverCode(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The seed validates the tag before any download, as update-scoop.sh does.
 	text := strings.ReplaceAll(string(body), "\r\n", "\n")
+	// Each copy names its source in this repository, as in
+	// dirloom/scoop-bucket#11.
+	for _, source := range []string{".github/scripts/lib/semver.sh", ".github/scripts/update-scoop.sh"} {
+		if !strings.Contains(text, "# "+source+" of dirloom/dirloom") {
+			t.Errorf("packaging/scoop/update.yml must name %s as the source of its copy", source)
+		}
+	}
+	// The seed validates the tag before any download, as update-scoop.sh does.
 	validate := "          VERSION=\"${TAG#v}\"\n          if ! semver_valid \"$VERSION\"; then\n"
 	at := strings.Index(text, validate)
 	if at < 0 || at > strings.Index(text, "gh release download") {
