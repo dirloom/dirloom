@@ -6,16 +6,32 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: GitHub release tag to distribute
+        description: Stable GitHub release tag to distribute again (a pre-release is refused)
         required: true
 
 permissions:
   contents: read
 
 jobs:
+  # Scoop, Homebrew and Winget carry stable releases only (v0.4.0-rc1 plan,
+  # §3.10). A published GitHub Pre-release skips every job. A manual run is a
+  # catch-up for a stable release: its tag is refused unless it is a SemVer
+  # version without a pre-release identifier, before any job reaches the
+  # package-publishing environment.
+  stable-tag:
+    name: Stable release only
+    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.release.prerelease }}
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Refuse a pre-release tag
+        env:
+          TAG: ${{ github.event.release.tag_name || github.event.inputs.tag }}
+        run: bash .github/scripts/require-stable-tag.sh
+
   scoop:
     name: Scoop PR
-    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.release.prerelease }}
+    needs: stable-tag
     runs-on: ubuntu-26.04
     environment: package-publishing
     steps:
@@ -29,7 +45,7 @@ jobs:
   homebrew:
     name: Homebrew PR
     # Unique Homebrew writer. The tap must not schedule a competing updater.
-    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.release.prerelease }}
+    needs: stable-tag
     runs-on: ubuntu-26.04
     environment: package-publishing
     steps:
@@ -42,7 +58,7 @@ jobs:
 
   winget:
     name: Winget PR
-    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.release.prerelease }}
+    needs: stable-tag
     runs-on: windows-latest
     environment: package-publishing
     steps:

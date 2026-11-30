@@ -136,9 +136,11 @@ v0.4.0 published
 ```
 
 The `Update package managers` jobs run on `release: published` only when
-`github.event.release.prerelease` is false, or on `workflow_dispatch`.
-`workflow_dispatch` remains the escape hatch to test a prerelease tag in a
-package repository without making that the default path.
+`github.event.release.prerelease` is false, or on `workflow_dispatch`. They
+carry stable releases only: on `workflow_dispatch`, a first job refuses a tag
+that is not a SemVer version without a prerelease identifier, so a manual run
+can distribute a stable release again but never a prerelease (CTO,
+2026-11-30).
 
 ## Current release state
 
