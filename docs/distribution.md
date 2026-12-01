@@ -102,12 +102,17 @@ Homebrew and Winget must be exercised with **v0.1.1 before v0.2.0**. That separa
 5. **Product tag.** Tag v0.2.0 only after Homebrew is bootstrapped with v0.1.1 and Winget has an opened (not necessarily merged) v0.1.1 or validated v0.1.0 identity PR. Release workflow leaves a **draft**. Human GO publishes it. Never replace artifacts under that tag.
 
 The `Update package managers` workflow runs on **published non-prerelease**
-GitHub Releases, and on manual `workflow_dispatch`. Published GitHub
-Pre-releases (`vX.Y.Z-aN`, `vX.Y.Z-rcN`, and any other SemVer prerelease
-identifier) skip Scoop, Homebrew and Winget so stable channels stay on the
-last stable tag. Maintainers may still exercise those jobs against a
-prerelease tag with `workflow_dispatch`. The workflow uses the protected
-`package-publishing` environment. The bot token is never available to
+GitHub Releases, and on manual `workflow_dispatch`. Scoop, Homebrew and Winget
+carry **stable releases only**: published GitHub Pre-releases (`vX.Y.Z-aN`,
+`vX.Y.Z-rcN`, and any other SemVer prerelease identifier) skip those jobs, so
+the channels stay on the last stable tag. A manual run is a catch-up for a
+stable release. The first job of every run refuses a tag that is not a SemVer
+version without a prerelease identifier, before the package jobs start; a
+prerelease tag published as a stable GitHub Release fails the run as well.
+`update-scoop.sh`, `update-homebrew.sh` and `update-winget.ps1` refuse such a
+tag themselves (CTO, 2026-11-30). A run uses the workflow of its branch: `main`
+takes this policy when the release branch is merged into it. The workflow uses
+the protected `package-publishing` environment. The bot token is never available to
 pull-request workflows.
 
 The Scoop updater moves the manifest only to a newer version under SemVer
@@ -135,9 +140,9 @@ only; it must not run on a schedule, and it must delegate to
 5. Human GO publishes the draft.
 6. On a published **non-prerelease** release, the package workflow opens Scoop,
    Homebrew and Winget PRs. Jobs are idempotent if a matching PR or version
-   already exists. Published Pre-releases skip those jobs; use
-   `workflow_dispatch` only when a maintainer intentionally tests a prerelease
-   tag.
+   already exists. Published Pre-releases skip those jobs. `workflow_dispatch`
+   distributes a stable release again, for example after a failed job; it
+   refuses a prerelease tag.
 7. Release Done closes the milestone. Distribution Verified flips per channel after install smoke.
 
 Rollback: before publication, revert on the release branch. After publication, never replace artifacts. A broken manager recipe stays on the previous version while it is fixed in its own repository; that does not undo Release Done.

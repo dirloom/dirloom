@@ -16,6 +16,12 @@ if ! semver_valid "$VERSION"; then
   echo "Not a SemVer 2.0.0 version: ${VERSION}" >&2
   exit 1
 fi
+# Only stable releases feed the Scoop channel, also on a manual run (v0.4.0-rc1
+# plan, §3.11).
+if ! semver_is_stable "$VERSION"; then
+  echo "Refusing a pre-release in the Scoop channel: ${VERSION}" >&2
+  exit 1
+fi
 
 if [[ -z "${GH_TOKEN:-}" ]]; then
   echo "GH_TOKEN is required" >&2

@@ -13,6 +13,19 @@ ROOT_REPO="${GITHUB_REPOSITORY:-dirloom/dirloom}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/patch-homebrew-cask.sh
 source "${SCRIPT_DIR}/lib/patch-homebrew-cask.sh"
+# shellcheck source=lib/semver.sh
+source "${SCRIPT_DIR}/lib/semver.sh"
+
+# Only stable releases feed the Homebrew channel, also when the tap's recovery
+# workflow runs this script by hand (v0.4.0-rc1 plan, §3.11).
+if ! semver_valid "$VERSION"; then
+  echo "Not a SemVer 2.0.0 version: ${VERSION}" >&2
+  exit 1
+fi
+if ! semver_is_stable "$VERSION"; then
+  echo "Refusing a pre-release in the Homebrew channel: ${VERSION}" >&2
+  exit 1
+fi
 
 BOT_NAME="dirloom-package-mgr"
 BOT_EMAIL="330109029+dirloom-package-mgr@users.noreply.github.com"

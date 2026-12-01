@@ -155,6 +155,22 @@ semver_update_decision() {
 }
 # END semver.sh
 
+# semver_is_stable VERSION: succeeds when VERSION is a SemVer 2.0.0 version
+# without a pre-release identifier, that is with the precedence of its
+# MAJOR.MINOR.PATCH core; build metadata does not count. Returns 1 for a
+# pre-release, and 2 when VERSION is not a SemVer 2.0.0 version. The package
+# channels take stable releases only (v0.4.0-rc1 plan, §3.11). It stays out of
+# the block that the bucket seed copies: the bucket's updater refuses a
+# pre-release inline (dirloom/scoop-bucket#11).
+semver_is_stable() {
+  if ! semver_valid "$1"; then
+    echo "not a SemVer 2.0.0 version: '${1}'" >&2
+    return 2
+  fi
+  _semver_precedence "$1" "${1%%[-+]*}"
+  [[ "$_semver_cmp" == 0 ]]
+}
+
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   set -euo pipefail
   case "${1:-}" in
@@ -167,8 +183,11 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   update-decision)
     semver_update_decision "${2:-}" "${3:-}"
     ;;
+  stable)
+    semver_is_stable "${2:-}"
+    ;;
   *)
-    echo "usage: semver.sh valid VERSION | compare A B | update-decision CURRENT NEW" >&2
+    echo "usage: semver.sh valid VERSION | compare A B | update-decision CURRENT NEW | stable VERSION" >&2
     exit 2
     ;;
   esac

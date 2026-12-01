@@ -74,11 +74,15 @@ func TestUpdateScoopScriptDecision(t *testing.T) {
 		{"rc to stable (A6)", "0.4.0-rc1", "v0.4.0", 0, "", true},
 		{"stable after stable", "0.3.3", "v0.4.0", 0, "", true},
 		{"patch", "0.4.0", "v0.4.1", 0, "", true},
-		{"alpha to rc", "0.4.0-a8", "v0.4.0-rc1", 0, "", true},
+		{"stable with build metadata", "0.3.3", "v0.4.0+meta", 0, "", true},
 		{"first manifest", "", "v0.3.3", 0, "", true},
 		{"already there", "0.4.0", "v0.4.0", 0, "Scoop manifest already at 0.4.0", false},
-		{"stable to its rc", "0.4.0", "v0.4.0-rc1", 1, "Refusing to move Scoop from 0.4.0 to 0.4.0-rc1: not a newer SemVer version", false},
-		{"rc to alpha", "0.4.0-rc1", "v0.4.0-a8", 1, "Refusing to move Scoop from 0.4.0-rc1 to 0.4.0-a8: not a newer SemVer version", false},
+		// Only stable releases feed the channel (plan §3.11): a pre-release is
+		// refused before any call, whatever the manifest holds.
+		{"alpha to rc", "0.4.0-a8", "v0.4.0-rc1", 1, "Refusing a pre-release in the Scoop channel: 0.4.0-rc1", false},
+		{"stable to its rc", "0.4.0", "v0.4.0-rc1", 1, "Refusing a pre-release in the Scoop channel: 0.4.0-rc1", false},
+		{"rc to alpha", "0.4.0-rc1", "v0.4.0-a8", 1, "Refusing a pre-release in the Scoop channel: 0.4.0-a8", false},
+		{"pre-release with build metadata", "0.3.3", "v0.4.0-rc.1+meta", 1, "Refusing a pre-release in the Scoop channel: 0.4.0-rc.1+meta", false},
 		{"patch regression", "0.4.1", "v0.4.0", 1, "Refusing to move Scoop from 0.4.1 to 0.4.0: not a newer SemVer version", false},
 		{"manifest not SemVer", "latest", "v0.4.0", 2, "not a SemVer 2.0.0 version: 'latest'", false},
 		{"tag not SemVer", "0.3.3", "v0.4", 1, "Not a SemVer 2.0.0 version: 0.4", false},
@@ -143,8 +147,8 @@ exec bash "$1"`
 				t.Fatalf("manifest written %v, PR opened %v, want %v\n--- calls ---\n%s--- output ---\n%s",
 					wrote, opened, c.updates, calls, out)
 			}
-			if c.tag == "v0.4" && calls != "" {
-				t.Fatalf("an invalid tag must stop the script before any call:\n%s", calls)
+			if (c.tag == "v0.4" || strings.Contains(c.tag, "-")) && calls != "" {
+				t.Fatalf("an invalid tag or a pre-release must stop the script before any call:\n%s", calls)
 			}
 		})
 	}

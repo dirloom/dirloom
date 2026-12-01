@@ -15,6 +15,14 @@ if ([string]::IsNullOrWhiteSpace($Tag)) {
     throw 'TAG is required'
 }
 $Version = $Tag.TrimStart('v')
+# Only stable releases feed the Winget channel, also when this script runs on
+# its own (v0.4.0-rc1 plan, §3.11): a SemVer 2.0.0 version without a
+# pre-release identifier. The package workflow first checks the tag with
+# semver.sh; internal/packaging tests keep this pattern in agreement with it.
+$StableSemVer = '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?\z'
+if ($Version -cnotmatch $StableSemVer) {
+    throw "Refusing a version that is not a stable SemVer release in the Winget channel: $Version"
+}
 $RootRepo = if ($env:GITHUB_REPOSITORY) { $env:GITHUB_REPOSITORY } else { 'dirloom/dirloom' }
 $ForkRepo = if ($env:WINGET_FORK_REPO) { $env:WINGET_FORK_REPO } else { 'dirloom/winget-pkgs' }
 $UpstreamRepo = 'microsoft/winget-pkgs'
